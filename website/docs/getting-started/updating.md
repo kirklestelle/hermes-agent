@@ -119,6 +119,90 @@ Already up to date.  (or: Updating abc1234..def5678)
 If `git status --short` shows unexpected changes after `hermes update`, stop and inspect them before continuing. This usually means local modifications were reapplied on top of the updated code, or a dependency step refreshed lockfiles.
 :::
 
+### Recommended workflow if you maintain local code changes
+
+If you regularly customize a git-installed checkout, the easiest long-term workflow is:
+
+- `upstream` = the official Hermes repo you pull updates from
+- `origin` = your personal fork that you push to
+- `main` = a clean branch kept close to upstream
+- feature branches = where your actual local edits live
+
+This is a best-practice GitHub workflow, not a Hermes-specific hack. The main benefit is that your local changes become committed, reviewable branches instead of long-lived stashes.
+
+#### Why this is better than editing directly on `main`
+
+When local work is committed on a branch and pushed to your fork, standard Git and GitHub tools answer the usual update questions cleanly:
+
+```bash
+# What did I change relative to upstream?
+git fetch upstream
+git diff upstream/main...HEAD
+
+# Which commits are mine?
+git log --oneline upstream/main..HEAD
+```
+
+A draft PR on your fork also gives you a permanent, human-readable diff page.
+
+#### Recommended setup for an existing upstream clone
+
+If your checkout currently has only the official Hermes repo as `origin`:
+
+1. Create a fork of `NousResearch/hermes-agent` on GitHub.
+2. Repoint your remotes so your fork is `origin` and the official repo is `upstream`:
+
+```bash
+git remote rename origin upstream
+git remote add origin https://github.com/YOUR_GITHUB_USER/hermes-agent.git
+git fetch origin upstream
+git checkout main
+git push -u origin main
+```
+
+After that:
+- pull updates from `upstream`
+- push your branches to `origin`
+- keep `main` clean
+- do actual work on feature branches
+
+#### Day-to-day workflow
+
+```bash
+# Refresh local main from upstream
+git checkout main
+git fetch upstream
+git merge --ff-only upstream/main
+git push origin main
+
+# Create a branch for local work
+git checkout -b your-name/short-change-name
+
+# Commit and push your customization
+git add <files>
+git commit -m "feat: describe the customization"
+git push -u origin HEAD
+```
+
+Optional but recommended:
+
+```bash
+gh pr create --repo YOUR_GITHUB_USER/hermes-agent --base main --head your-name/short-change-name --draft --fill
+```
+
+The draft PR becomes the easiest place to review your customization delta over time.
+
+#### If your work is only in a stash
+
+Convert it into a real branch as soon as possible:
+
+```bash
+git stash list
+git stash branch rescue/local-customizations stash@{0}
+```
+
+Then commit it and push it to your fork. A stash is fine for short interruptions, but it is a poor long-term diff surface.
+
 ### If your terminal disconnects mid-update
 
 `hermes update` protects itself against accidental terminal loss:

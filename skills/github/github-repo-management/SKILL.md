@@ -8,7 +8,7 @@ platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [GitHub, Repositories, Git, Releases, Secrets, Configuration]
-    related_skills: [github-auth, github-pr-workflow, github-issues]
+    related_skills: [github-auth, github-pr-workflow, github-issues, fork-upstream-workflow]
 ---
 
 # GitHub Repository Management
@@ -195,6 +195,26 @@ git push origin main
 ```bash
 gh repo sync $GH_USER/repo-name
 ```
+
+### Long-lived local customizations: preferred workflow
+
+If you are maintaining personal changes on top of a fast-moving upstream repo, do not keep those edits only as uncommitted work or long-lived stashes on `main`.
+
+Preferred structure:
+- `upstream` = official repo
+- `origin` = your fork
+- `main` = clean integration branch kept close to upstream
+- feature branches = your local customizations
+
+That lets you use standard diff checks like:
+
+```bash
+git fetch upstream
+git diff upstream/main...HEAD
+git log --oneline upstream/main..HEAD
+```
+
+For the full branch/fork/update workflow, load the `fork-upstream-workflow` skill.
 
 ## 4. Repository Information
 
